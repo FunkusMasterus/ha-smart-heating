@@ -1,0 +1,17 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Smart Heating Setup",
+        "description": "Configure Smart Heating for your home.",
+        "data": {
+          "heat_pump": "Heat Pump Entity",
+          "pellet_stove": "Pellet Stove Entity",
+          "outdoor_sensor": "Outdoor Temperature Sensor"
+        }
+      }
+    },
+    "error": {},
+    "abort": {}
+  }
+}
