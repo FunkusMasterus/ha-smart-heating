@@ -38,7 +38,7 @@ class ComfortScoreSensor(
     @property
     def native_value(self):
         return self.coordinator.data[
-            "comfort_score"
+            "smart_heating_comfort_score"
         ]
 
 
@@ -57,5 +57,5 @@ class StrategySensor(
     @property
     def native_value(self):
         return self.coordinator.data[
-            "strategy"
+            "smart_heating_strategy"
         ]
