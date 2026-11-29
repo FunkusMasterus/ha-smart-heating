@@ -25,4 +25,5 @@ class HeatDemandSensor(
 
     @property
     def is_on(self):
-        return False
+        return self.coordinator.data["heat_demand"]
+
