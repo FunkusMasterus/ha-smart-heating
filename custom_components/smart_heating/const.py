@@ -15,20 +15,20 @@ ROOMS = {
     },
     "office": {
         "sensor": "sensor.office_thermostat_current_temperature",
-        "day": 21,
+        "day": 22,
         "night": 16,
         "weight": 3,
     },
     "rec_room": {
         "sensor": "sensor.rec_room_thermostat_current_temperature",
-        "day": 20,
+        "day": 21,
         "night": 16,
         "weight": 3,
     },
     "master_bedroom": {
         "sensor": "sensor.master_bedroom_thermostat_current_temperature",
         "day": 18,
-        "night": 17,
+        "night": 16,
         "weight": 1,
     },
 }
