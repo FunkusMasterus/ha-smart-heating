@@ -1,0 +1,7 @@
+{
+  "name": "Smart Heating",
+  "content_in_root": false,
+  "country": ["CA"],
+  "homeassistant": "2026.10.0",
+  "render_readme": true
+}
