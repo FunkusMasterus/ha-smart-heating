@@ -1,63 +1,77 @@
-from homeassistant.components.sensor import (
-    SensorEntity,
-)
+from homeassistant.components.sensor import SensorEntity
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
+
 
 async def async_setup_entry(
     hass,
     entry,
     async_add_entities,
 ):
-
     coordinator = hass.data[DOMAIN][entry.entry_id]
 
     async_add_entities(
         [
             ComfortScoreSensor(
-                coordinator
+                coordinator,
+                entry,
             ),
             StrategySensor(
-                coordinator
+                coordinator,
+                entry,
             ),
         ]
     )
 
 
 class ComfortScoreSensor(
-    SensorEntity
+    CoordinatorEntity,
+    SensorEntity,
 ):
+    def __init__(
+        self,
+        coordinator,
+        entry,
+    ):
+        super().__init__(coordinator)
 
-    _attr_name = (
-        "Smart Heating Comfort Score"
-    )
+        self._attr_name = (
+            "Smart Heating Comfort Score"
+        )
 
-    def __init__(self, coordinator):
-        self.coordinator = coordinator
+        self._attr_unique_id = (
+            f"{entry.entry_id}_comfort_score"
+        )
 
     @property
     def native_value(self):
-        self._attr_unique_id = (
-    f"{entry.entry_id}_comfort_score"
-)
-
-
+        return self.coordinator.data.get(
+            "comfort_score"
+        )
 
 
 class StrategySensor(
-    SensorEntity
+    CoordinatorEntity,
+    SensorEntity,
 ):
+    def __init__(
+        self,
+        coordinator,
+        entry,
+    ):
+        super().__init__(coordinator)
 
-    _attr_name = (
-        "Smart Heating Strategy"
-    )
+        self._attr_name = (
+            "Smart Heating Strategy"
+        )
 
-    def __init__(self, coordinator):
-        self.coordinator = coordinator
+        self._attr_unique_id = (
+            f"{entry.entry_id}_strategy"
+        )
 
     @property
     def native_value(self):
-        self._attr_unique_id = (
-    f"{entry.entry_id}_heating_strategy"
-)
-
+        return self.coordinator.data.get(
+            "strategy"
+        )
