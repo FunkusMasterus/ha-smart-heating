@@ -13,6 +13,11 @@ class SmartHeatingConfigFlow(
 
     async def async_step_user(self, user_input=None):
 
+    # Prevent multiple Smart Heating instances
+        await self.async_set_unique_id("smart_heating")
+
+    self._abort_if_unique_id_configured()
+
         if user_input is not None:
             return self.async_create_entry(
                 title="Smart Heating",
