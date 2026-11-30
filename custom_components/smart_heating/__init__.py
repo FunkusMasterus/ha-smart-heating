@@ -1,6 +1,11 @@
 from .coordinator import HeatingCoordinator
 from .const import DOMAIN
 
+PLATFORMS = [
+    "sensor",
+    "binary_sensor",
+]
+
 async def async_setup_entry(hass, entry):
 
     coordinator = HeatingCoordinator(
