@@ -1,3 +1,5 @@
+import logging
+
 from datetime import timedelta
 
 from homeassistant.helpers.update_coordinator import (
@@ -6,25 +8,38 @@ from homeassistant.helpers.update_coordinator import (
 
 from .const import ROOMS
 
-class HeatingCoordinator(
-    DataUpdateCoordinator,
-):
+_LOGGER = logging.getLogger(__name__)
+
+
+class HeatingCoordinator(DataUpdateCoordinator):
+    """Smart Heating coordinator."""
+
+    def __init__(self, hass, config_entry):
+        """Initialize coordinator."""
+
+        self.config_entry = config_entry
+
+        super().__init__(
+            hass,
+            _LOGGER,
+            name="Smart Heating",
+            update_interval=timedelta(minutes=1),
+        )
 
     async def _async_update_data(self):
+        """Fetch and calculate heating data."""
 
         room_data = {}
 
         total_weight = 0
         weighted_error = 0
 
-        night = (
-            self.hass.states.get(
-                "input_boolean.night_mode"
-            )
+        night = self.hass.states.get(
+            "input_boolean.night_mode"
         )
 
         is_night = (
-            night
+            night is not None
             and night.state == "on"
         )
 
@@ -34,10 +49,22 @@ class HeatingCoordinator(
                 cfg["sensor"]
             )
 
-            if not state:
+            if state is None:
+                _LOGGER.warning(
+                    "Sensor not found: %s",
+                    cfg["sensor"],
+                )
                 continue
 
-            current = float(state.state)
+            try:
+                current = float(state.state)
+            except (ValueError, TypeError):
+                _LOGGER.warning(
+                    "Invalid temperature value from %s: %s",
+                    cfg["sensor"],
+                    state.state,
+                )
+                continue
 
             target = (
                 cfg["night"]
@@ -56,21 +83,43 @@ class HeatingCoordinator(
             room_data[room] = {
                 "current": current,
                 "target": target,
-                "error": error,
+                "error": round(error, 1),
             }
+
+        if total_weight > 0:
+            weighted_error = (
+                weighted_error / total_weight
+            )
 
         comfort_score = max(
             0,
-            100 - abs(weighted_error * 5)
+            min(
+                100,
+                100 - abs(weighted_error * 10),
+            ),
         )
 
-        outdoor = float(
-            self.hass.states.get(
-                self.config_entry.data[
-                    "outdoor_sensor"
-                ]
-            ).state
+        outdoor_entity = self.hass.states.get(
+            self.config_entry.data[
+                "outdoor_sensor"
+            ]
         )
+
+        outdoor = 0.0
+
+        if outdoor_entity:
+            try:
+                outdoor = float(
+                    outdoor_entity.state
+                )
+            except (
+                ValueError,
+                TypeError,
+            ):
+                _LOGGER.warning(
+                    "Invalid outdoor temperature: %s",
+                    outdoor_entity.state,
+                )
 
         if outdoor > 5:
             strategy = "heat_pump"
