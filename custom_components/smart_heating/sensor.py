@@ -37,9 +37,10 @@ class ComfortScoreSensor(
 
     @property
     def native_value(self):
-        return self.coordinator.data[
-            "smart_heating_comfort_score"
-        ]
+    self._attr_unique_id = (
+    f"{entry.entry_id}_comfort_score"
+)
+
 
 
 
@@ -56,6 +57,7 @@ class StrategySensor(
 
     @property
     def native_value(self):
-        return self.coordinator.data[
-            "smart_heating_strategy"
-        ]
+        self._attr_unique_id = (
+    f"{entry.entry_id}_heating_strategy"
+)
+
