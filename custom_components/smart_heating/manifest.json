@@ -5,6 +5,6 @@
   "documentation": "https://github.com/yourname/ha-smart-heating",
   "requirements": [],
   "dependencies": [],
-  "codeowners": ["@yourname"],
+  "codeowners": ["@FunkusMasterus"],
   "config_flow": true
 }
