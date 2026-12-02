@@ -3,11 +3,63 @@
     "step": {
       "user": {
         "title": "Smart Heating Setup",
-        "description": "Configure Smart Heating for your home.",
+        "description": "Configure your heating equipment and outdoor sensor.",
         "data": {
           "heat_pump": "Heat Pump Entity",
           "pellet_stove": "Pellet Stove Entity",
           "outdoor_sensor": "Outdoor Temperature Sensor"
+        }
+      },
+      "room": {
+        "title": "Add a Room",
+        "description": "Choose a temperature sensor, give this room a friendly name, and set its targets and importance.",
+        "data": {
+          "room_entity": "Room Temperature Sensor",
+          "room_name": "Room Name",
+          "day_target": "Day Target (°C)",
+          "night_target": "Night Target (°C)",
+          "weight": "Heating Weight"
+        }
+      }
+    },
+    "options": {
+      "step": {
+        "init": {
+          "title": "Manage Rooms",
+          "menu_options": {
+            "add_room": "Add a room",
+            "edit_room": "Edit a room or its friendly name",
+            "remove_room": "Remove a room",
+            "finish": "Save changes"
+          }
+        },
+        "add_room": {
+          "title": "Add a Room",
+          "data": {
+            "room_entity": "Room Temperature Sensor",
+            "room_name": "Room Name",
+            "day_target": "Day Target (°C)",
+            "night_target": "Night Target (°C)",
+            "weight": "Heating Weight"
+          }
+        },
+        "edit_room": {
+          "title": "Choose a Room",
+          "data": {"room": "Room"}
+        },
+        "edit_room_details": {
+          "title": "Edit Room",
+          "data": {
+            "room_entity": "Room Temperature Sensor",
+            "room_name": "Room Name",
+            "day_target": "Day Target (°C)",
+            "night_target": "Night Target (°C)",
+            "weight": "Heating Weight"
+          }
+        },
+        "remove_room": {
+          "title": "Remove a Room",
+          "data": {"room": "Room to Remove"}
         }
       }
     },
