@@ -22,6 +22,28 @@ occupied = (
     and self.hass.states.get("person.tammy").state == "home"
 )
 
+"occupied": occupied,
+
+#
+# Determine active profile.
+#
+# Later this will become:
+#
+# - Wake-up schedules
+# - Forecast preheating
+# - Eco Shift automation
+#
+
+if not occupied:
+
+    profile = "Away"
+
+else:
+
+    profile = "Home"
+
+"profile": profile,
+
 class HeatingCoordinator(DataUpdateCoordinator):
     """Smart Heating coordinator."""
 
