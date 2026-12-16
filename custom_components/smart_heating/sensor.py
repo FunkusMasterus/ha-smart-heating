@@ -21,6 +21,10 @@ async def async_setup_entry(
                 coordinator,
                 entry,
             ),
+            ProfileSensor(
+                coordinator,
+                entry,
+            ),
         ]
     )
 
@@ -74,4 +78,35 @@ class StrategySensor(
     def native_value(self):
         return self.coordinator.data.get(
             "strategy"
+        )
+class ProfileSensor(
+    CoordinatorEntity,
+    SensorEntity,
+):
+    """Current heating profile."""
+
+    def __init__(
+        self,
+        coordinator,
+        entry,
+    ):
+        super().__init__(coordinator)
+
+        self._attr_name = (
+            "Smart Heating Profile"
+        )
+
+        self._attr_unique_id = (
+            f"{entry.entry_id}_profile"
+        )
+
+        self._attr_icon = (
+            "mdi:account-home"
+        )
+
+    @property
+    def native_value(self):
+
+        return self.coordinator.data.get(
+            "profile"
         )
