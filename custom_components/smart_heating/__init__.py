@@ -4,6 +4,7 @@ from .const import DOMAIN
 PLATFORMS = [
     "sensor",
     "binary_sensor",
+    "select",
 ]
 
 
