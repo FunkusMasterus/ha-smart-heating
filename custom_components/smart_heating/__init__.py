@@ -1,6 +1,10 @@
 from .coordinator import HeatingCoordinator
 from .const import DOMAIN
 
+#
+# Platforms exposed by the integration.
+#
+
 PLATFORMS = [
     "sensor",
     "binary_sensor",
