@@ -7,6 +7,20 @@ from .const import CONF_OUTDOOR_SENSOR, CONF_ROOMS
 
 _LOGGER = logging.getLogger(__name__)
 
+#
+# House occupancy.
+#
+# If either person is home,
+# we consider the house occupied.
+#
+
+occupied = (
+    self.hass.states.get("person.jeff")
+    and self.hass.states.get("person.jeff").state == "home"
+) or (
+    self.hass.states.get("person.tammy")
+    and self.hass.states.get("person.tammy").state == "home"
+)
 
 class HeatingCoordinator(DataUpdateCoordinator):
     """Smart Heating coordinator."""
