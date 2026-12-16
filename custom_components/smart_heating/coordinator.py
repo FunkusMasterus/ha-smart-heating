@@ -7,42 +7,6 @@ from .const import CONF_OUTDOOR_SENSOR, CONF_ROOMS
 
 _LOGGER = logging.getLogger(__name__)
 
-#
-# House occupancy.
-#
-# If either person is home,
-# we consider the house occupied.
-#
-
-occupied = (
-    self.hass.states.get("person.jeff")
-    and self.hass.states.get("person.jeff").state == "home"
-) or (
-    self.hass.states.get("person.tammy")
-    and self.hass.states.get("person.tammy").state == "home"
-)
-
-"occupied": occupied,
-
-#
-# Determine active profile.
-#
-# Later this will become:
-#
-# - Wake-up schedules
-# - Forecast preheating
-# - Eco Shift automation
-#
-
-if not occupied:
-
-    profile = "Away"
-
-else:
-
-    profile = "Home"
-
-"profile": profile,
 
 class HeatingCoordinator(DataUpdateCoordinator):
     """Smart Heating coordinator."""
@@ -62,6 +26,44 @@ class HeatingCoordinator(DataUpdateCoordinator):
         room_data = {}
         total_weight = 0
         weighted_error = 0
+
+        #
+        # Determine if the home is occupied.
+        #
+        # The house is considered occupied if
+        # either Jeff or Tammy is home.
+        #
+
+        jeff = self.hass.states.get(
+            "person.jeff"
+        )
+
+        tammy = self.hass.states.get(
+            "person.tammy"
+        )
+
+        occupied = (
+            (jeff and jeff.state == "home")
+            or
+            (tammy and tammy.state == "home")
+        )
+
+        #
+        # Determine active profile.
+        #
+        # Future versions will add:
+        #
+        # - Sleep
+        # - Vacation
+        # - Eco Shift
+        # - Forecast Preheat
+        #
+
+        if occupied:
+            profile = "Home"
+        else:
+            profile = "Away"
+
 
         night = self.hass.states.get("input_boolean.night_mode")
         is_night = night is not None and night.state == "on"
@@ -124,10 +126,39 @@ class HeatingCoordinator(DataUpdateCoordinator):
         else:
             strategy = "pellet_plus_heat_pump"
 
+        #
+        # Debug logging.
+        #
+        # Helps us understand what the
+        # controller is thinking.
+        #
+
+        _LOGGER.debug(
+            (
+                "Comfort=%s "
+                "Demand=%s "
+                "Strategy=%s "
+                "Occupied=%s "
+                "Profile=%s"
+            ),
+            round(comfort_score, 1),
+            weighted_error > 0.5,
+            strategy,
+            occupied,
+            profile,
+        )        
+        
         return {
-            "comfort_score": round(comfort_score, 1),
-            "heat_demand": weighted_error > 0.5,
+            "comfort_score": round(
+                comfort_score,
+                1,
+            ),
+            "heat_demand": (
+                weighted_error > 0.5
+            ),
             "strategy": strategy,
             "outdoor": outdoor,
+            "occupied": occupied,
+            "profile": profile,
             "rooms": room_data,
         }
