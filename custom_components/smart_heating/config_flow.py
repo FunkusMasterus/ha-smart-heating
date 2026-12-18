@@ -18,13 +18,14 @@ from .const import (
     DOMAIN,
 )
 
-
 def _room_schema(room=None):
     """Build the form schema for a room."""
     room = room or {}
+    entity_default = room.get("entity_id") if room.get("entity_id") else vol.UNDEFINED
+
     return vol.Schema(
         {
-            vol.Required("room_entity", default=room.get("entity_id")): EntitySelector(
+            vol.Required("room_entity", default=entity_default): EntitySelector(
                 EntitySelectorConfig(domain="sensor")
             ),
             vol.Required("room_name", default=room.get("name", "")): str,
@@ -39,7 +40,6 @@ def _room_schema(room=None):
             ),
         }
     )
-
 
 def _room_from_input(user_input):
     """Convert form fields to stored room configuration."""
