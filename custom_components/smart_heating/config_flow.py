@@ -93,26 +93,23 @@ class SmartHeatingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
         return self.async_show_form(step_id="user", data_schema=schema)
 
-    async def async_step_room(self, user_input=None):
+async def async_step_room(self, user_input=None):
         if user_input is not None:
             room = _room_from_input(user_input)
             if not room["name"]:
                 return self.async_show_form(
-                    step_id="room", data_schema=_room_schema(user_input), # <-- Pass user_input back!
+                    step_id="room",
+                    data_schema=_room_schema(room),
                     errors={"room_name": "required"},
                 )
             self._rooms.append(room)
-            return self.async_show_menu(
-                step_id="room_options", menu_options=["add_room", "finish"]
-            )
+            return await self.async_step_room_options()
         return self.async_show_form(step_id="room", data_schema=_room_schema())
 
-    async def async_step_add_room(self, user_input=None):
-        return await self.async_step_room(user_input)
-
-    async def async_step_finish(self, user_input=None):
-        return self.async_create_entry(
-            title="Smart Heating", data={**self._base_data, CONF_ROOMS: self._rooms}
+    async def async_step_room_options(self, user_input=None):
+        """Show menu to add another room or finish setup."""
+        return self.async_show_menu(
+            step_id="room_options", menu_options=["add_room", "finish"]
         )
 
     @staticmethod
