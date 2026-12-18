@@ -18,7 +18,7 @@
           "room_name": "Room Name",
           "day_target": "Day Target (°C)",
           "night_target": "Night Target (°C)",
-          "weight": "Heating Weight"
+          "weight": "Heating Weight Default=1, min=0.1, max=10"
         }
       },
       "room_options": {
