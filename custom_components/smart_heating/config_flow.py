@@ -30,10 +30,10 @@ def _room_schema(room=None):
             ),
             vol.Required("room_name", default=room.get("name", "")): str,
             vol.Required("day_target", default=room.get("day", 21)): vol.All(
-                vol.Coerce(float), vol.Range(min=0, max=35)
+                vol.Coerce(float), vol.Range(min=0, max=30)
             ),
             vol.Required("night_target", default=room.get("night", 16)): vol.All(
-                vol.Coerce(float), vol.Range(min=0, max=35)
+                vol.Coerce(float), vol.Range(min=0, max=30)
             ),
             vol.Required("weight", default=room.get("weight", 1)): vol.All(
                 vol.Coerce(float), vol.Range(min=0.1, max=10)
@@ -112,6 +112,14 @@ async def async_step_room(self, user_input=None):
             step_id="room_options", menu_options=["add_room", "finish"]
         )
 
+    async def async_step_add_room(self, user_input=None):
+        return await self.async_step_room(user_input)
+
+    async def async_step_finish(self, user_input=None):
+        return self.async_create_entry(
+            title="Smart Heating", data={**self._base_data, CONF_ROOMS: self._rooms}
+        )
+        
     @staticmethod
     def async_get_options_flow(config_entry):
         return SmartHeatingOptionsFlow()
