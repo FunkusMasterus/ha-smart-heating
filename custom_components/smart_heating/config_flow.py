@@ -98,7 +98,7 @@ class SmartHeatingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             room = _room_from_input(user_input)
             if not room["name"]:
                 return self.async_show_form(
-                    step_id="room", data_schema=_room_schema(),
+                    step_id="room", data_schema=_room_schema(user_input), # <-- Pass user_input back!
                     errors={"room_name": "required"},
                 )
             self._rooms.append(room)
@@ -117,24 +117,22 @@ class SmartHeatingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     def async_get_options_flow(config_entry):
-        return SmartHeatingOptionsFlow(config_entry)
+        return SmartHeatingOptionsFlow()
 
 
 class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
     """Manage room configuration and occupancy sources."""
 
-    def __init__(self, config_entry):
-        self._config_entry = config_entry
-        self._options = dict(config_entry.options)
-        self._rooms = [
-            dict(room)
-            for room in config_entry.options.get(
-                CONF_ROOMS, config_entry.data.get(CONF_ROOMS, [])
-            )
-        ]
-        self._room_index = None
-
     async def async_step_init(self, user_input=None):
+        if not hasattr(self, "_options"):
+            self._options = dict(self.config_entry.options)
+            self._rooms = [
+                dict(room)
+                for room in self.config_entry.options.get(
+                    CONF_ROOMS, self.config_entry.data.get(CONF_ROOMS, [])
+                )
+            ]
+            self._room_index = None
         return self.async_show_menu(
             step_id="init",
             menu_options=[
