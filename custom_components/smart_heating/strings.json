@@ -28,7 +28,11 @@
           "finish": "Finish setup"
         }
       }
-    }
+    },
+    "error": {
+      "required": "A room name is required."
+    },
+    "abort": {}
   },
   "options": {
     "step": {
@@ -59,7 +63,12 @@
           "weight": "Heating Weight"
         }
       },
-      "edit_room": {"title": "Choose a Room", "data": {"room": "Room"}},
+      "edit_room": {
+        "title": "Choose a Room",
+        "data": {
+          "room": "Room"
+        }
+      },
       "edit_room_details": {
         "title": "Edit Room",
         "data": {
@@ -72,10 +81,14 @@
       },
       "remove_room": {
         "title": "Remove a Room",
-        "data": {"room": "Room to Remove"}
+        "data": {
+          "room": "Room to Remove"
+        }
       }
-    }
-  },
-  "error": {"required": "A room name is required."},
-  "abort": {}
+    },
+    "error": {
+      "required": "A room name is required."
+    },
+    "abort": {}
+  }
 }
