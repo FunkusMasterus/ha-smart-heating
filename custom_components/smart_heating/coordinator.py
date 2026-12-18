@@ -1,99 +1,72 @@
+"""Compute read-only heating diagnostics from Home Assistant sensors."""
+
 import logging
 from datetime import timedelta
 
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import CONF_OUTDOOR_SENSOR, CONF_ROOMS
+from .logic import (
+    comfort_and_error,
+    heating_strategy,
+    hysteresis_demand,
+    valid_temperature,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 
 class HeatingCoordinator(DataUpdateCoordinator):
-    """Smart Heating coordinator."""
+    """Calculate diagnostics; never actuate equipment."""
 
     def __init__(self, hass, config_entry):
-        """Initialize coordinator."""
         self.config_entry = config_entry
+        self.selected_mode = "Auto"
+        self._previous_demand = False
         super().__init__(
-            hass,
-            _LOGGER,
-            name="Smart Heating",
-            update_interval=timedelta(minutes=1),
+            hass, _LOGGER, name="Smart Heating", update_interval=timedelta(minutes=1)
         )
 
     async def _async_update_data(self):
-        """Fetch and calculate heating data from configured room sensors."""
-        room_data = {}
-        total_weight = 0
-        weighted_error = 0
-
-        #
-        # Determine if the home is occupied.
-        #
-        # The house is considered occupied if
-        # either Jeff or Tammy is home.
-        #
-
-        jeff = self.hass.states.get(
-            "person.jeff"
-        )
-
-        tammy = self.hass.states.get(
-            "person.tammy"
-        )
-
-        occupied = (
-            (jeff and jeff.state == "home")
-            or
-            (tammy and tammy.state == "home")
-        )
-
-        #
-        # Determine active profile.
-        #
-        # Future versions will add:
-        #
-        # - Sleep
-        # - Vacation
-        # - Eco Shift
-        # - Forecast Preheat
-        #
-
-        if occupied:
-            profile = "Home"
-        else:
-            profile = "Away"
-
-
-        night = self.hass.states.get("input_boolean.night_mode")
-        is_night = night is not None and night.state == "on"
+        """Read the configured state and calculate heating diagnostics."""
         rooms = self.config_entry.options.get(
-            CONF_ROOMS,
-            self.config_entry.data.get(CONF_ROOMS, []),
+            CONF_ROOMS, self.config_entry.data.get(CONF_ROOMS, [])
         )
+        occupants = self.config_entry.options.get(
+            "occupants", ["person.jeff", "person.tammy"]
+        )
+        night_entity = self.config_entry.options.get("night_entity", "input_boolean.night_mode")
+        night_state = self.hass.states.get(night_entity)
+        is_night = night_state is not None and night_state.state == "on"
 
+        occupied = False
+        occupancy_known = bool(occupants)
+        for entity_id in occupants:
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state in ("unknown", "unavailable"):
+                occupancy_known = False
+            elif state.state == "home":
+                occupied = True
+        # Unknown occupancy must not silently become Away.
+        auto_profile = "Home" if occupied else ("Away" if occupancy_known else "Unknown")
+        profile = auto_profile if self.selected_mode == "Auto" else self.selected_mode
+
+        room_data = {}
+        readings = []
         for room in rooms:
             entity_id = room["entity_id"]
             state = self.hass.states.get(entity_id)
-            if state is None:
-                _LOGGER.warning("Room sensor not found: %s", entity_id)
+            current = valid_temperature(state.state) if state is not None else None
+            if current is None:
+                _LOGGER.warning("Room temperature unavailable or invalid: %s", entity_id)
                 continue
-
-            try:
-                current = float(state.state)
-            except (ValueError, TypeError):
-                _LOGGER.warning(
-                    "Invalid temperature value from %s: %s",
-                    entity_id,
-                    state.state,
-                )
+            target = valid_temperature(room["night"] if is_night else room["day"])
+            weight = valid_temperature(room["weight"])
+            if target is None or weight is None or weight <= 0:
+                _LOGGER.warning("Invalid target or weight for room: %s", entity_id)
                 continue
-
-            target = room["night"] if is_night else room["day"]
-            weight = room["weight"]
             error = target - current
-            weighted_error += error * weight
-            total_weight += weight
+            readings.append((error, weight))
             room_data[room["name"]] = {
                 "entity_id": entity_id,
                 "current": current,
@@ -101,64 +74,31 @@ class HeatingCoordinator(DataUpdateCoordinator):
                 "error": round(error, 1),
             }
 
-        if total_weight > 0:
-            weighted_error /= total_weight
+        comfort_score, weighted_error = comfort_and_error(readings)
+        requested = hysteresis_demand(weighted_error, self._previous_demand)
+        # Demand is diagnostic only. Off suppresses it; manual profiles other
+        # than Off do not change the configured room target temperatures.
+        if profile == "Off":
+            requested = False
+        self._previous_demand = requested
 
-        comfort_score = max(0, min(100, 100 - abs(weighted_error * 10)))
-
-        outdoor_entity = self.hass.states.get(
-            self.config_entry.data[CONF_OUTDOOR_SENSOR]
-        )
-        outdoor = 0.0
-        if outdoor_entity:
-            try:
-                outdoor = float(outdoor_entity.state)
-            except (ValueError, TypeError):
-                _LOGGER.warning(
-                    "Invalid outdoor temperature: %s",
-                    outdoor_entity.state,
-                )
-
-        if outdoor > 5:
-            strategy = "heat_pump"
-        elif outdoor > -10:
-            strategy = "pellet_priority"
-        else:
-            strategy = "pellet_plus_heat_pump"
-
-        #
-        # Debug logging.
-        #
-        # Helps us understand what the
-        # controller is thinking.
-        #
+        outdoor_state = self.hass.states.get(self.config_entry.data[CONF_OUTDOOR_SENSOR])
+        outdoor = valid_temperature(outdoor_state.state) if outdoor_state else None
+        strategy = heating_strategy(outdoor)
+        if outdoor is None:
+            _LOGGER.warning("Outdoor temperature unavailable; strategy is unavailable")
 
         _LOGGER.debug(
-            (
-                "Comfort=%s "
-                "Demand=%s "
-                "Strategy=%s "
-                "Occupied=%s "
-                "Profile=%s"
-            ),
-            round(comfort_score, 1),
-            weighted_error > 0.5,
-            strategy,
-            occupied,
-            profile,
-        )        
-        
+            "Comfort=%s Demand=%s Strategy=%s Occupied=%s Profile=%s",
+            comfort_score, requested, strategy, occupied, profile,
+        )
         return {
-            "comfort_score": round(
-                comfort_score,
-                1,
-            ),
-            "heat_demand": (
-                weighted_error > 0.5
-            ),
+            "comfort_score": comfort_score,
+            "heat_demand": requested,
             "strategy": strategy,
             "outdoor": outdoor,
             "occupied": occupied,
+            "occupancy_known": occupancy_known,
             "profile": profile,
             "rooms": room_data,
         }

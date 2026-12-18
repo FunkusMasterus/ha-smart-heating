@@ -1,8 +1,8 @@
 {
   "domain": "smart_heating",
   "name": "Smart Heating",
-  "version": "0.1.0",
-  "documentation": "https://github.com/yourname/ha-smart-heating",
+  "version": "0.1.1",
+  "documentation": "https://<scrubbed-url-domain>/FunkusMasterus/ha-smart-heating",
   "requirements": [],
   "dependencies": [],
   "codeowners": ["@FunkusMasterus"],
