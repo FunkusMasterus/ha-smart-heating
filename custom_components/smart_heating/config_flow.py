@@ -18,11 +18,11 @@ from .const import (
     DOMAIN,
 )
 
+
 def _room_schema(room=None):
     """Build the form schema for a room."""
     room = room or {}
     entity_default = room.get("entity_id") if room.get("entity_id") else vol.UNDEFINED
-
     return vol.Schema(
         {
             vol.Required("room_entity", default=entity_default): EntitySelector(
@@ -30,16 +30,17 @@ def _room_schema(room=None):
             ),
             vol.Required("room_name", default=room.get("name", "")): str,
             vol.Required("day_target", default=room.get("day", 21)): vol.All(
-                vol.Coerce(float), vol.Range(min=0, max=30)
+                vol.Coerce(float), vol.Range(min=0, max=35)
             ),
             vol.Required("night_target", default=room.get("night", 16)): vol.All(
-                vol.Coerce(float), vol.Range(min=0, max=30)
+                vol.Coerce(float), vol.Range(min=0, max=35)
             ),
             vol.Required("weight", default=room.get("weight", 1)): vol.All(
                 vol.Coerce(float), vol.Range(min=0.1, max=10)
             ),
         }
     )
+
 
 def _room_from_input(user_input):
     """Convert form fields to stored room configuration."""
@@ -93,7 +94,7 @@ class SmartHeatingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
         return self.async_show_form(step_id="user", data_schema=schema)
 
-async def async_step_room(self, user_input=None):
+    async def async_step_room(self, user_input=None):
         if user_input is not None:
             room = _room_from_input(user_input)
             if not room["name"]:
@@ -119,7 +120,7 @@ async def async_step_room(self, user_input=None):
         return self.async_create_entry(
             title="Smart Heating", data={**self._base_data, CONF_ROOMS: self._rooms}
         )
-        
+
     @staticmethod
     def async_get_options_flow(config_entry):
         return SmartHeatingOptionsFlow()
@@ -128,7 +129,7 @@ async def async_step_room(self, user_input=None):
 class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
     """Manage room configuration and occupancy sources."""
 
-    async def async_step_init(self, user_input=None):
+    def _ensure_init(self):
         if not hasattr(self, "_options"):
             self._options = dict(self.config_entry.options)
             self._rooms = [
@@ -138,6 +139,9 @@ class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
                 )
             ]
             self._room_index = None
+
+    async def async_step_init(self, user_input=None):
+        self._ensure_init()
         return self.async_show_menu(
             step_id="init",
             menu_options=[
@@ -147,6 +151,7 @@ class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_presence(self, user_input=None):
         """Select tracked persons and night-mode boolean."""
+        self._ensure_init()
         if user_input is not None:
             self._options["occupants"] = user_input["occupants"]
             self._options["night_entity"] = user_input["night_entity"]
@@ -168,11 +173,13 @@ class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(step_id="presence", data_schema=schema)
 
     async def async_step_add_room(self, user_input=None):
+        self._ensure_init()
         if user_input is not None:
             room = _room_from_input(user_input)
             if not room["name"]:
                 return self.async_show_form(
-                    step_id="add_room", data_schema=_room_schema(),
+                    step_id="add_room",
+                    data_schema=_room_schema(room),
                     errors={"room_name": "required"},
                 )
             self._rooms.append(room)
@@ -180,6 +187,7 @@ class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(step_id="add_room", data_schema=_room_schema())
 
     async def async_step_edit_room(self, user_input=None):
+        self._ensure_init()
         if not self._rooms:
             return await self.async_step_init()
         if user_input is not None:
@@ -191,12 +199,14 @@ class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
         )
 
     async def async_step_edit_room_details(self, user_input=None):
+        self._ensure_init()
         current_room = self._rooms[self._room_index]
         if user_input is not None:
             room = _room_from_input(user_input)
             if not room["name"]:
                 return self.async_show_form(
-                    step_id="edit_room_details", data_schema=_room_schema(current_room),
+                    step_id="edit_room_details",
+                    data_schema=_room_schema(current_room),
                     errors={"room_name": "required"},
                 )
             self._rooms[self._room_index] = room
@@ -206,6 +216,7 @@ class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
         )
 
     async def async_step_remove_room(self, user_input=None):
+        self._ensure_init()
         if not self._rooms:
             return await self.async_step_init()
         if user_input is not None:
@@ -217,5 +228,6 @@ class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
         )
 
     async def async_step_finish(self, user_input=None):
+        self._ensure_init()
         self._options[CONF_ROOMS] = self._rooms
         return self.async_create_entry(title="", data=self._options)
