@@ -10,7 +10,7 @@ Add this repository as a custom HACS integration repository or copy `custom_comp
 
 Choose a heat-pump climate entity, pellet-stove switch entity and outdoor-temperature sensor. Add at least one room with a temperature sensor, a name, day/night targets and a positive weight. Manage rooms in integration options.
 
-Existing installations default to `person.jeff`, `person.tammy`, and `input_boolean.night_mode`; the options flow supports changing these entities. `Auto` displays Home or Away depending on occupancy, or Unknown if occupancy is unknown. Manual selections override the profile label, but only `Off` changes calculated heat demand. Other manual modes do not yet adjust temperature targets.
+Existing installations default to `person.xxxxx`, `person.xxxxx`, and `input_boolean.night_mode`; the options flow supports changing these entities. `Auto` displays Home or Away depending on occupancy, or Unknown if occupancy is unknown. Manual selections override the profile label, but only `Off` changes calculated heat demand. Other manual modes do not yet adjust temperature targets.
 
 The diagnostic strategy labels are `heat_pump` above 5 °C, `pellet_priority` above -10 °C through 5 °C, and `pellet_plus_heat_pump` at -10 °C and below. Missing outdoor data produces `unavailable` rather than assuming 0 °C.
 
