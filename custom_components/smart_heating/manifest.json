@@ -1,7 +1,7 @@
 {
   "domain": "smart_heating",
   "name": "Smart Heating",
-  "version": "0.1.1",
+  "version": "0.1.2b1",
   "documentation": "https://<scrubbed-url-domain>/FunkusMasterus/ha-smart-heating",
   "requirements": [],
   "dependencies": [],
