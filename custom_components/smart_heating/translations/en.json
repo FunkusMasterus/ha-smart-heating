@@ -20,12 +20,17 @@
           "night_target": "Night Target (°C)",
           "weight": "Heating Weight"
         }
-      },
-      "room_options": {
-        "title": "Room Setup",
-        "menu_options": {
-          "add_room": "Add another room",
-          "finish": "Finish setup"
+       },
+       "room_options": {
+         "title": "Room Setup",
+         "description": "Configure the rooms monitored by Smart Heating.",
+         "menu_options": {
+           "add_room": "Add another room",
+           "finish": "Finish setup"
+        },
+        "menu_option_descriptions": {
+          "add_room": "Configure another room and its temperature targets.",
+          "finish": "Save your configuration and complete setup."
         }
       }
     }
