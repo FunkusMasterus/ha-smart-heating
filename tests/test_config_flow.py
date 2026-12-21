@@ -4,6 +4,7 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.smart_heating.config_flow import SmartHeatingConfigFlow
 from custom_components.smart_heating.const import (
@@ -119,4 +120,136 @@ async def test_room_setup_adds_rooms_and_finishes(hass: HomeAssistant):
             "night": 16,
             "weight": 1,
         },
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_initial_setup_form_and_heating_entity_selection(hass: HomeAssistant):
+    flow_id, result = await _start_flow(hass)
+
+    assert result["step_id"] == "user"
+    assert set(result["data_schema"].schema) == {
+        CONF_HEAT_PUMP,
+        CONF_PELLET_STOVE,
+        CONF_OUTDOOR_SENSOR,
+    }
+
+    result = await _submit_heating_entities(hass, flow_id)
+    assert result["step_id"] == "room"
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, user_input=_room("Living Room", "sensor.living_room_temperature")
+    )
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, user_input={"next_step_id": "finish"}
+    )
+
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_HEAT_PUMP] == "climate.heat_pump"
+    assert result["data"][CONF_PELLET_STOVE] == "switch.pellet_stove"
+    assert result["data"][CONF_OUTDOOR_SENSOR] == "sensor.outdoor_temperature"
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_options_flow_menu_and_existing_rooms(hass: HomeAssistant):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Smart Heating",
+        data={
+            CONF_HEAT_PUMP: "climate.heat_pump",
+            CONF_PELLET_STOVE: "switch.pellet_stove",
+            CONF_OUTDOOR_SENSOR: "sensor.outdoor_temperature",
+            CONF_ROOMS: [
+                {
+                    "entity_id": "sensor.living_room_temperature",
+                    "name": "Living Room",
+                    "day": 21,
+                    "night": 16,
+                    "weight": 1,
+                }
+            ],
+        },
+        options={
+            "occupants": ["person.jeff"],
+            "night_entity": "input_boolean.night_mode",
+            "preserved_setting": "keep",
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] == FlowResultType.MENU
+    assert result["step_id"] == "init"
+    assert set(result["menu_options"]) == {
+        "add_room",
+        "edit_room",
+        "remove_room",
+        "presence",
+        "finish",
+    }
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"next_step_id": "presence"}
+    )
+    assert result["type"] == FlowResultType.FORM
+    assert result["step_id"] == "presence"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={
+            "occupants": ["person.jeff", "person.tammy"],
+            "night_entity": "input_boolean.custom_night",
+        },
+    )
+    assert result["step_id"] == "init"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"next_step_id": "add_room"}
+    )
+    assert result["step_id"] == "add_room"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input=_room("Bedroom", "sensor.bedroom_temperature"),
+    )
+    assert result["step_id"] == "init"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"next_step_id": "edit_room"}
+    )
+    assert result["step_id"] == "edit_room"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"room": "0"}
+    )
+    assert result["step_id"] == "edit_room_details"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input=_room("Living Room Updated", "sensor.living_room_temperature"),
+    )
+    assert result["step_id"] == "init"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"next_step_id": "remove_room"}
+    )
+    assert result["step_id"] == "remove_room"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"room": "1"}
+    )
+    assert result["step_id"] == "init"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"next_step_id": "finish"}
+    )
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert result["data"]["occupants"] == ["person.jeff", "person.tammy"]
+    assert result["data"]["night_entity"] == "input_boolean.custom_night"
+    assert result["data"]["preserved_setting"] == "keep"
+    assert result["data"][CONF_ROOMS] == [
+        {
+            "entity_id": "sensor.living_room_temperature",
+            "name": "Living Room Updated",
+            "day": 21,
+            "night": 16,
+            "weight": 1,
+        }
     ]

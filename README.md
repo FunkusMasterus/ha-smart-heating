@@ -20,4 +20,31 @@ Invalid room-temperature readings are excluded. When no valid rooms remain the c
 
 ## Testing
 
-Run `python -m unittest discover -s tests` for pure-calculation regression tests. Deployment still requires testing against the Home Assistant version and connected devices.
+Create a virtual environment and install the test dependencies:
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-test.txt
+```
+
+Run the complete configuration-flow and pure-calculation suite with:
+
+```bash
+python -m pytest
+```
+
+To run the pure calculation tests only:
+
+```bash
+python -m pytest tests/test_logic.py
+```
+
+To run configuration-flow tests only:
+
+```bash
+python -m pytest tests/test_config_flow.py
+```
+
+The test dependency set currently runs against Home Assistant 2025.1.4. Compatibility with Home Assistant 2026.12.2 has not yet been verified.

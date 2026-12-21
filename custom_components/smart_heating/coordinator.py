@@ -20,12 +20,12 @@ class HeatingCoordinator(DataUpdateCoordinator):
     """Calculate diagnostics; never actuate equipment."""
 
     def __init__(self, hass, config_entry):
-        self.config_entry = config_entry
         self.selected_mode = "Auto"
         self._previous_demand = False
         super().__init__(
             hass, _LOGGER, name="Smart Heating", update_interval=timedelta(minutes=1)
         )
+        self.config_entry = config_entry
 
     async def _async_update_data(self):
         """Read the configured state and calculate heating diagnostics."""
