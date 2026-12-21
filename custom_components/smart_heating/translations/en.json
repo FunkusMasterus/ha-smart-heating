@@ -18,22 +18,37 @@
           "room_name": "Room Name",
           "day_target": "Day Target (°C)",
           "night_target": "Night Target (°C)",
-          "weight": "Heating Weight"
+          "weight": "Heating Weight Default=1, min=0.1, max=10"
         }
-       },
-       "room_options": {
-         "title": "Room Setup",
-         "description": "Configure the rooms monitored by Smart Heating.",
-         "menu_options": {
-           "add_room": "Add another room",
-           "finish": "Finish setup"
+      },
+      "add_room": {
+        "title": "Add another Room",
+        "description": "Choose a room temperature sensor, targets and importance.",
+        "data": {
+          "room_entity": "Room Temperature Sensor",
+          "room_name": "Room Name",
+          "day_target": "Day Target (°C)",
+          "night_target": "Night Target (°C)",
+          "weight": "Heating Weight Default=1, min=0.1, max=10"
+        }
+      },
+      "room_options": {
+        "title": "Room Setup",
+        "description": "Configure the rooms monitored by Smart Heating.",
+        "menu_options": {
+          "add_room": "Add another room",
+          "finish": "Finish setup"
         },
         "menu_option_descriptions": {
           "add_room": "Configure another room and its temperature targets.",
           "finish": "Save your configuration and complete setup."
         }
       }
-    }
+    },
+    "error": {
+      "required": "A room name is required."
+    },
+    "abort": {}
   },
   "options": {
     "step": {
@@ -79,8 +94,10 @@
         "title": "Remove a Room",
         "data": {"room": "Room to Remove"}
       }
-    }
-  },
-  "error": {"required": "A room name is required."},
-  "abort": {}
+    },
+    "error": {
+      "required": "A room name is required."
+    },
+    "abort": {}
+  }
 }
