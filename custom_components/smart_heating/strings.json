@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Smart Heating Setup",
-        "description": "Configure your heating equipment and outdoor sensor.",
+        "description": "Configure heating equipment and outdoor temperature sensor.",
         "data": {
           "heat_pump": "Heat Pump Entity",
           "pellet_stove": "Pellet Stove Entity",
@@ -12,7 +12,65 @@
       },
       "room": {
         "title": "Add a Room",
-        "description": "Choose a temperature sensor, give this room a friendly name, and set its targets and importance.",
+        "description": "Choose a room temperature sensor, targets and importance.",
+        "data": {
+          "room_entity": "Room Temperature Sensor",
+          "room_name": "Room Name",
+          "day_target": "Day Target (°C)",
+          "night_target": "Night Target (°C)",
+          "weight": "Heating Weight Default=1, min=0.1, max=10"
+        }
+      },
+      "add_room": {
+        "title": "Add another Room",
+        "description": "Choose a room temperature sensor, targets and importance.",
+        "data": {
+          "room_entity": "Room Temperature Sensor",
+          "room_name": "Room Name",
+          "day_target": "Day Target (°C)",
+          "night_target": "Night Target (°C)",
+          "weight": "Heating Weight Default=1, min=0.1, max=10"
+        }
+      },
+      "room_options": {
+        "title": "Room Setup",
+        "description": "Configure the rooms monitored by Smart Heating.",
+        "menu_options": {
+          "add_room": "Add another room",
+          "finish": "Finish setup"
+        },
+        "menu_option_descriptions": {
+          "add_room": "Configure another room and its temperature targets.",
+          "finish": "Save your configuration and complete setup."
+        }
+      }
+    },
+    "error": {
+      "required": "A room name is required."
+    },
+    "abort": {}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Smart Heating Options",
+        "menu_options": {
+          "add_room": "Add a room",
+          "edit_room": "Edit a room",
+          "remove_room": "Remove a room",
+          "presence": "Occupancy and night-mode entities",
+          "finish": "Save changes"
+        }
+      },
+      "presence": {
+        "title": "Presence and Night Mode",
+        "data": {
+          "occupants": "People whose presence marks Home",
+          "night_entity": "Night-mode input boolean"
+        }
+      },
+      "add_room": {
+        "title": "Add a Room",
         "data": {
           "room_entity": "Room Temperature Sensor",
           "room_name": "Room Name",
@@ -20,50 +78,33 @@
           "night_target": "Night Target (°C)",
           "weight": "Heating Weight"
         }
-      }
-    },
-    "options": {
-      "step": {
-        "init": {
-          "title": "Manage Rooms",
-          "menu_options": {
-            "add_room": "Add a room",
-            "edit_room": "Edit a room or its friendly name",
-            "remove_room": "Remove a room",
-            "finish": "Save changes"
-          }
-        },
-        "add_room": {
-          "title": "Add a Room",
-          "data": {
-            "room_entity": "Room Temperature Sensor",
-            "room_name": "Room Name",
-            "day_target": "Day Target (°C)",
-            "night_target": "Night Target (°C)",
-            "weight": "Heating Weight"
-          }
-        },
-        "edit_room": {
-          "title": "Choose a Room",
-          "data": {"room": "Room"}
-        },
-        "edit_room_details": {
-          "title": "Edit Room",
-          "data": {
-            "room_entity": "Room Temperature Sensor",
-            "room_name": "Room Name",
-            "day_target": "Day Target (°C)",
-            "night_target": "Night Target (°C)",
-            "weight": "Heating Weight"
-          }
-        },
-        "remove_room": {
-          "title": "Remove a Room",
-          "data": {"room": "Room to Remove"}
+      },
+      "edit_room": {
+        "title": "Choose a Room",
+        "data": {
+          "room": "Room"
+        }
+      },
+      "edit_room_details": {
+        "title": "Edit Room",
+        "data": {
+          "room_entity": "Room Temperature Sensor",
+          "room_name": "Room Name",
+          "day_target": "Day Target (°C)",
+          "night_target": "Night Target (°C)",
+          "weight": "Heating Weight"
+        }
+      },
+      "remove_room": {
+        "title": "Remove a Room",
+        "data": {
+          "room": "Room to Remove"
         }
       }
     },
-    "error": {},
+    "error": {
+      "required": "A room name is required."
+    },
     "abort": {}
   }
 }
