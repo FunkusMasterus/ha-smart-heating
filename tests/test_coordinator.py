@@ -43,7 +43,7 @@ async def test_coordinator_calculates_weighted_night_diagnostics(hass):
     entry = _entry(
         rooms,
         {
-            "occupants": ["person.jeff"],
+            "occupants": ["person.example_resident"],
             "night_entity": "input_boolean.night_mode",
         },
     )
@@ -53,7 +53,7 @@ async def test_coordinator_calculates_weighted_night_diagnostics(hass):
     hass.states.async_set("sensor.bedroom_temperature", "14")
     hass.states.async_set("sensor.outdoor_temperature", "6")
     hass.states.async_set("input_boolean.night_mode", "on")
-    hass.states.async_set("person.jeff", "home")
+    hass.states.async_set("person.example_resident", "home")
 
     coordinator = HeatingCoordinator(hass, entry)
     data = await coordinator._async_update_data()
@@ -140,14 +140,14 @@ async def test_coordinator_unknown_occupancy_and_manual_off_profile(hass):
     entry = _entry(
         rooms,
         {
-            "occupants": ["person.jeff"],
+            "occupants": ["person.example_resident"],
             "night_entity": "input_boolean.night_mode",
         },
     )
     entry.add_to_hass(hass)
     hass.states.async_set("sensor.living_room_temperature", "18")
     hass.states.async_set("sensor.outdoor_temperature", "-11")
-    hass.states.async_set("person.jeff", "unknown")
+    hass.states.async_set("person.example_resident", "unknown")
 
     coordinator = HeatingCoordinator(hass, entry)
     data = await coordinator._async_update_data()
@@ -162,3 +162,28 @@ async def test_coordinator_unknown_occupancy_and_manual_off_profile(hass):
     data = await coordinator._async_update_data()
     assert data["profile"] == "Off"
     assert data["heat_demand"] is False
+
+
+@pytest.mark.asyncio
+async def test_coordinator_missing_optional_entities_is_unknown(hass):
+    rooms = [
+        {
+            "entity_id": "sensor.living_room_temperature",
+            "name": "Living Room",
+            "day": 21,
+            "night": 16,
+            "weight": 1,
+        }
+    ]
+    entry = _entry(rooms)
+    entry.add_to_hass(hass)
+    hass.states.async_set("sensor.living_room_temperature", "20")
+    hass.states.async_set("sensor.outdoor_temperature", "4")
+
+    coordinator = HeatingCoordinator(hass, entry)
+    data = await coordinator._async_update_data()
+
+    assert data["occupied"] is False
+    assert data["occupancy_known"] is False
+    assert data["profile"] == "Unknown"
+    assert data["rooms"]["Living Room"]["target"] == 21

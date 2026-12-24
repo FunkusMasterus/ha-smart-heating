@@ -23,20 +23,23 @@ class HeatingCoordinator(DataUpdateCoordinator):
         self.selected_mode = "Auto"
         self._previous_demand = False
         super().__init__(
-            hass, _LOGGER, name="Smart Heating", update_interval=timedelta(minutes=1)
+            hass,
+            _LOGGER,
+            config_entry=config_entry,
+            name="Smart Heating",
+            update_interval=timedelta(minutes=1),
         )
-        self.config_entry = config_entry
 
     async def _async_update_data(self):
         """Read the configured state and calculate heating diagnostics."""
         rooms = self.config_entry.options.get(
             CONF_ROOMS, self.config_entry.data.get(CONF_ROOMS, [])
         )
-        occupants = self.config_entry.options.get(
-            "occupants", ["person.jeff", "person.tammy"]
+        occupants = self.config_entry.options.get("occupants", [])
+        night_entity = self.config_entry.options.get("night_entity")
+        night_state = (
+            self.hass.states.get(night_entity) if night_entity else None
         )
-        night_entity = self.config_entry.options.get("night_entity", "input_boolean.night_mode")
-        night_state = self.hass.states.get(night_entity)
         is_night = night_state is not None and night_state.state == "on"
 
         occupied = False

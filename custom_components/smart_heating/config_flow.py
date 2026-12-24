@@ -80,16 +80,15 @@ class SmartHeatingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return await self.async_step_room()
         schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_HEAT_PUMP, default="climate.heat_pump_controls"
-                ): EntitySelector(EntitySelectorConfig(domain="climate")),
-                vol.Required(
-                    CONF_PELLET_STOVE, default="switch.rec_room_pellet_stove"
-                ): EntitySelector(EntitySelectorConfig(domain="switch")),
-                vol.Required(
-                    CONF_OUTDOOR_SENSOR,
-                    default="sensor.outside_halifax_shearwater_temperature",
-                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Required(CONF_HEAT_PUMP): EntitySelector(
+                    EntitySelectorConfig(domain="climate")
+                ),
+                vol.Required(CONF_PELLET_STOVE): EntitySelector(
+                    EntitySelectorConfig(domain="switch")
+                ),
+                vol.Required(CONF_OUTDOOR_SENSOR): EntitySelector(
+                    EntitySelectorConfig(domain="sensor")
+                ),
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema)
@@ -156,20 +155,21 @@ class SmartHeatingOptionsFlow(config_entries.OptionsFlow):
         """Select tracked persons and night-mode boolean."""
         self._ensure_init()
         if user_input is not None:
-            self._options["occupants"] = user_input["occupants"]
-            self._options["night_entity"] = user_input["night_entity"]
+            self._options["occupants"] = user_input.get("occupants", [])
+            if "night_entity" in user_input:
+                self._options["night_entity"] = user_input["night_entity"]
             return await self.async_step_init()
+        occupants_default = self._options.get("occupants", [])
+        night_default = self._options.get("night_entity")
         schema = vol.Schema(
             {
-                vol.Required(
-                    "occupants",
-                    default=self._options.get(
-                        "occupants", ["person.jeff", "person.tammy"]
-                    ),
-                ): EntitySelector(EntitySelectorConfig(domain="person", multiple=True)),
-                vol.Required(
-                    "night_entity",
-                    default=self._options.get("night_entity", "input_boolean.night_mode"),
+                vol.Optional("occupants", default=occupants_default): EntitySelector(
+                    EntitySelectorConfig(domain="person", multiple=True)
+                ),
+                (
+                    vol.Optional("night_entity", default=night_default)
+                    if night_default
+                    else vol.Optional("night_entity")
                 ): EntitySelector(EntitySelectorConfig(domain="input_boolean")),
             }
         )

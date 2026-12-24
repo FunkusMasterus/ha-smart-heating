@@ -2,7 +2,7 @@
   "domain": "smart_heating",
   "name": "Smart Heating",
   "version": "0.1.2b3",
-  "documentation": "https://<scrubbed-url-domain>/FunkusMasterus/ha-smart-heating",
+  "documentation": "https://github.com/FunkusMasterus/ha-smart-heating",
   "requirements": [],
   "dependencies": [],
   "codeowners": ["@FunkusMasterus"],

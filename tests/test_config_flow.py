@@ -1,6 +1,7 @@
 """Regression tests for the Smart Heating configuration flow."""
 
 import pytest
+import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -129,11 +130,14 @@ async def test_initial_setup_form_and_heating_entity_selection(hass: HomeAssista
     flow_id, result = await _start_flow(hass)
 
     assert result["step_id"] == "user"
-    assert set(result["data_schema"].schema) == {
+    schema_keys = {key.schema: key for key in result["data_schema"].schema}
+    assert set(schema_keys) == {
         CONF_HEAT_PUMP,
         CONF_PELLET_STOVE,
         CONF_OUTDOOR_SENSOR,
     }
+    for key in schema_keys.values():
+        assert key.default is vol.UNDEFINED
 
     result = await _submit_heating_entities(hass, flow_id)
     assert result["step_id"] == "room"
@@ -172,7 +176,7 @@ async def test_options_flow_menu_and_existing_rooms(hass: HomeAssistant):
             ],
         },
         options={
-            "occupants": ["person.jeff"],
+            "occupants": ["person.example_resident"],
             "night_entity": "input_boolean.night_mode",
             "preserved_setting": "keep",
         },
@@ -198,7 +202,10 @@ async def test_options_flow_menu_and_existing_rooms(hass: HomeAssistant):
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         user_input={
-            "occupants": ["person.jeff", "person.tammy"],
+            "occupants": [
+                "person.example_resident",
+                "person.example_guest",
+            ],
             "night_entity": "input_boolean.custom_night",
         },
     )
@@ -241,7 +248,10 @@ async def test_options_flow_menu_and_existing_rooms(hass: HomeAssistant):
         result["flow_id"], user_input={"next_step_id": "finish"}
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
-    assert result["data"]["occupants"] == ["person.jeff", "person.tammy"]
+    assert result["data"]["occupants"] == [
+        "person.example_resident",
+        "person.example_guest",
+    ]
     assert result["data"]["night_entity"] == "input_boolean.custom_night"
     assert result["data"]["preserved_setting"] == "keep"
     assert result["data"][CONF_ROOMS] == [
